@@ -63,6 +63,10 @@
             <p>正确答案：{{ result.correctAnswer }}</p>
             <p v-if="question.analysis">解析：{{ question.analysis }}</p>
           </el-alert>
+          <div v-if="result.removedFromWrong" class="removed-tip">
+            <el-icon><Check /></el-icon>
+            该题已从错题本中移除
+          </div>
         </div>
         
         <div class="action-buttons">
@@ -83,6 +87,7 @@
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
+import { Check } from '@element-plus/icons-vue'
 import { getRandomQuestion, submitAnswer } from '../../api/practice'
 import { getSubjectList } from '../../api/system'
 
@@ -244,6 +249,19 @@ onMounted(() => {
 
 .result-area p {
   margin: 5px 0;
+}
+
+.removed-tip {
+  margin-top: 12px;
+  padding: 10px 16px;
+  background: #f0f9eb;
+  border: 1px solid #e1f3d8;
+  border-radius: 4px;
+  color: #67c23a;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .action-buttons {
