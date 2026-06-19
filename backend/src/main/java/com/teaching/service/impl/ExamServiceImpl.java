@@ -12,6 +12,7 @@ import com.teaching.exception.BusinessException;
 import com.teaching.mapper.*;
 import com.teaching.service.ExamService;
 import com.teaching.service.UserService;
+import com.teaching.service.WrongQuestionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,6 +35,7 @@ public class ExamServiceImpl extends ServiceImpl<ExamMapper, Exam> implements Ex
     private final QuestionMapper questionMapper;
     private final SubjectMapper subjectMapper;
     private final UserMapper userMapper;
+    private final WrongQuestionService wrongQuestionService;
 
     @Override
     public PageResult<Exam> pageExams(Integer page, Integer size, Long subjectId, Integer status) {
@@ -276,6 +278,8 @@ public class ExamServiceImpl extends ServiceImpl<ExamMapper, Exam> implements Ex
             throw new BusinessException("考试记录不存在或已提交");
         }
         
+        Long studentId = record.getStudentId();
+        
         List<ExamQuestion> examQuestions = examQuestionMapper.selectList(
                 new LambdaQueryWrapper<ExamQuestion>().eq(ExamQuestion::getExamId, dto.getExamId()));
         
@@ -299,6 +303,8 @@ public class ExamServiceImpl extends ServiceImpl<ExamMapper, Exam> implements Ex
             detail.setScore(score);
             detail.setIsCorrect(isCorrect ? 1 : 0);
             answerDetailMapper.insert(detail);
+            
+            wrongQuestionService.handleWrongQuestion(studentId, item.getQuestionId(), item.getAnswer(), isCorrect);
         }
         
         record.setScore(totalScore);

@@ -56,6 +56,12 @@
         </div>
         
         <div v-if="submitted" class="result-area">
+          <el-alert v-if="result.removedFromWrong" type="success" :closable="false" class="wrong-removed-tip" show-icon>
+            <template #title>
+              <el-icon><CircleCheck /></el-icon>
+              该题已从错题本移除
+            </template>
+          </el-alert>
           <el-alert :type="result.isCorrect ? 'success' : 'error'" :closable="false">
             <template #title>
               {{ result.isCorrect ? '回答正确！' : '回答错误！' }}
@@ -83,6 +89,7 @@
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
+import { CircleCheck } from '@element-plus/icons-vue'
 import { getRandomQuestion, submitAnswer } from '../../api/practice'
 import { getSubjectList } from '../../api/system'
 
@@ -240,6 +247,16 @@ onMounted(() => {
 
 .result-area {
   margin-bottom: 20px;
+}
+
+.wrong-removed-tip {
+  margin-bottom: 10px;
+}
+
+.wrong-removed-tip .el-alert__title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .result-area p {
