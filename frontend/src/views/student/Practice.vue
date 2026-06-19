@@ -62,6 +62,9 @@
             </template>
             <p>正确答案：{{ result.correctAnswer }}</p>
             <p v-if="question.analysis">解析：{{ question.analysis }}</p>
+            <p v-if="result.removedFromWrong" class="removed-tip">
+              🎉 该题已从错题本中移除！
+            </p>
           </el-alert>
         </div>
         
@@ -244,6 +247,12 @@ onMounted(() => {
 
 .result-area p {
   margin: 5px 0;
+}
+
+.removed-tip {
+  margin-top: 8px;
+  font-weight: bold;
+  color: #67c23a;
 }
 
 .action-buttons {

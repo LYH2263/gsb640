@@ -13,6 +13,7 @@ import com.teaching.mapper.QuestionMapper;
 import com.teaching.mapper.WrongQuestionMapper;
 import com.teaching.service.PracticeService;
 import com.teaching.service.UserService;
+import com.teaching.service.WrongQuestionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,6 +33,7 @@ public class PracticeServiceImpl extends ServiceImpl<PracticeRecordMapper, Pract
     private final UserService userService;
     private final QuestionMapper questionMapper;
     private final WrongQuestionMapper wrongQuestionMapper;
+    private final WrongQuestionService wrongQuestionService;
 
     @Override
     public Question getRandomQuestion(Long subjectId, Integer difficulty) {
@@ -69,30 +71,14 @@ public class PracticeServiceImpl extends ServiceImpl<PracticeRecordMapper, Pract
         record.setIsCorrect(isCorrect ? 1 : 0);
         save(record);
         
-        if (!isCorrect) {
-            WrongQuestion wrong = wrongQuestionMapper.selectOne(
-                    new LambdaQueryWrapper<WrongQuestion>()
-                            .eq(WrongQuestion::getStudentId, studentId)
-                            .eq(WrongQuestion::getQuestionId, dto.getQuestionId()));
-            
-            if (wrong == null) {
-                wrong = new WrongQuestion();
-                wrong.setStudentId(studentId);
-                wrong.setQuestionId(dto.getQuestionId());
-                wrong.setWrongCount(1);
-                wrong.setLastAnswer(dto.getAnswer());
-                wrongQuestionMapper.insert(wrong);
-            } else {
-                wrong.setWrongCount(wrong.getWrongCount() + 1);
-                wrong.setLastAnswer(dto.getAnswer());
-                wrongQuestionMapper.updateById(wrong);
-            }
-        }
+        boolean removedFromWrong = wrongQuestionService.handleAnswer(
+                studentId, dto.getQuestionId(), dto.getAnswer(), isCorrect);
         
         Map<String, Object> result = new HashMap<>();
         result.put("isCorrect", isCorrect);
         result.put("correctAnswer", question.getAnswer());
         result.put("analysis", question.getAnalysis());
+        result.put("removedFromWrong", removedFromWrong);
         
         return result;
     }
