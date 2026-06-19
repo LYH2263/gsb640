@@ -12,6 +12,7 @@ import com.teaching.exception.BusinessException;
 import com.teaching.mapper.*;
 import com.teaching.service.ExamService;
 import com.teaching.service.UserService;
+import com.teaching.service.WrongQuestionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,6 +35,7 @@ public class ExamServiceImpl extends ServiceImpl<ExamMapper, Exam> implements Ex
     private final QuestionMapper questionMapper;
     private final SubjectMapper subjectMapper;
     private final UserMapper userMapper;
+    private final WrongQuestionService wrongQuestionService;
 
     @Override
     public PageResult<Exam> pageExams(Integer page, Integer size, Long subjectId, Integer status) {
@@ -283,6 +285,7 @@ public class ExamServiceImpl extends ServiceImpl<ExamMapper, Exam> implements Ex
                 .collect(Collectors.toMap(ExamQuestion::getQuestionId, ExamQuestion::getScore));
         
         int totalScore = 0;
+        Long studentId = record.getStudentId();
         
         for (SubmitAnswerDTO.AnswerItem item : dto.getAnswers()) {
             Question question = questionMapper.selectById(item.getQuestionId());
@@ -299,6 +302,9 @@ public class ExamServiceImpl extends ServiceImpl<ExamMapper, Exam> implements Ex
             detail.setScore(score);
             detail.setIsCorrect(isCorrect ? 1 : 0);
             answerDetailMapper.insert(detail);
+            
+            wrongQuestionService.handleAnswer(
+                    studentId, item.getQuestionId(), item.getAnswer(), isCorrect);
         }
         
         record.setScore(totalScore);
