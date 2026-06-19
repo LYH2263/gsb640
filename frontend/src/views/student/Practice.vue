@@ -59,8 +59,11 @@
           <el-alert :type="result.isCorrect ? 'success' : 'error'" :closable="false">
             <template #title>
               {{ result.isCorrect ? '回答正确！' : '回答错误！' }}
+              <el-tag v-if="result.addedToWrongBook" type="warning" size="small" style="margin-left: 10px;">已加入错题本</el-tag>
+              <el-tag v-if="result.removedFromWrongBook" type="success" size="small" style="margin-left: 10px;">已从错题本移除</el-tag>
             </template>
             <p>正确答案：{{ result.correctAnswer }}</p>
+            <p v-if="result.removedFromWrongBook" style="color: #67c23a; font-weight: bold;">恭喜！本题答对，已自动从错题本中移除</p>
             <p v-if="question.analysis">解析：{{ question.analysis }}</p>
           </el-alert>
         </div>
